@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusCare | Campus Complaint Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">✦ CampusCare</div>
+        <span id="headerUser"></span>
+    </header>
+
+    <main id="app">
+        <section id="welcome" class="screen welcome">
+            <div class="hero">
+                <span class="eyebrow">SMART CAMPUS • BETTER EXPERIENCE</span>
+                <h1>Your Campus.<br><span>Your Voice.</span></h1>
+                <p>A smarter way to report campus problems, track complaints and make your college a better place.</p>
+                <div class="portal-grid">
+                    <button class="portal student-portal" onclick="showLogin('student')">
+                        <span>🎓</span>
+                        <h2>Student Portal</h2>
+                        <p>Report and track your complaints</p>
+                        <b>Continue →</b>
+                    </button>
+                    <button class="portal staff-portal" onclick="showLogin('staff')">
+                        <span>👨‍💼</span>
+                        <h2>Staff Portal</h2>
+                        <p>Manage and resolve campus complaints</p>
+                        <b>Continue →</b>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="auth" class="screen hidden">
+            <div class="auth-card">
+                <button class="back" onclick="goHome()">← Back</button>
+                <div class="auth-icon" id="authIcon">🎓</div>
+                <h2 id="authTitle">Student Login</h2>
+                <p id="authSubtitle">Welcome back! Login to your account.</p>
+
+                <form id="authForm">
+                    <div id="nameField" class="hidden">
+                        <label>Full Name</label>
+                        <input id="fullName" placeholder="Enter your name">
+                    </div>
+
+                    <div id="branchField" class="hidden">
+                        <label>Branch</label>
+                        <select id="branch">
+                            <option value="">Select your branch</option>
+                            <option>CSE</option>
+                            <option>ISE</option>
+                            <option>ECE</option>
+                            <option>EEE</option>
+                            <option>ME</option>
+                            <option>Civil</option>
+                            <option>AI & ML</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                    <label id="idLabel">USN / Registration Number</label>
+                    <input id="userId" required placeholder="Enter your USN">
+
+                    <label>Password</label>
+                    <input id="password" type="password" required placeholder="Enter password" minlength="6">
+
+                    <div id="confirmField" class="hidden">
+                        <label>Confirm Password</label>
+                        <input id="confirmPassword" type="password" placeholder="Confirm password">
+                    </div>
+
+                    <button class="primary-btn" id="authSubmit" type="submit">Login</button>
+                </form>
+
+                <div class="auth-links">
+                    <button onclick="showForgot()">Forgot Password?</button>
+                    <p id="switchText">New student? <button onclick="showRegister()">Create Account</button></p>
+                </div>
+                <p id="authMessage" class="message"></p>
+            </div>
+        </section>
+
+        <section id="forgot" class="screen hidden">
+            <div class="auth-card">
+                <button class="back" onclick="showLogin(currentRole)">← Back</button>
+                <h2>Reset Password</h2>
+                <p>Enter your registered ID and create a new password.</p>
+                <form id="forgotForm">
+                    <label>Registered USN / Staff ID</label>
+                    <input id="resetId" required>
+                    <label>New Password</label>
+                    <input id="newPassword" type="password" minlength="6" required>
+                    <label>Confirm New Password</label>
+                    <input id="newPassword2" type="password" minlength="6" required>
+                    <button class="primary-btn">Reset Password</button>
+                </form>
+                <p id="forgotMessage" class="message"></p>
+            </div>
+        </section>
+
+        <section id="dashboard" class="screen hidden">
+            <aside class="sidebar">
+                <div class="side-brand">✦ CampusCare</div>
+                <p class="side-label">MENU</p>
+                <button class="nav active" onclick="showTab('home',this)">▦ Dashboard</button>
+                <button class="nav" onclick="showTab('complaints',this)">▤ Complaints</button>
+                <button class="nav student-only" onclick="showTab('new',this)">＋ New Complaint</button>
+                <button class="nav" onclick="showTab('about',this)">ⓘ About</button>
+                <div class="side-bottom">
+                    <div id="sideUser">User</div>
+                    <button class="logout" onclick="logout()">↪ Logout</button>
+                </div>
+            </aside>
+
+            <div class="main-content">
+                <div class="dash-header">
+                    <div>
+                        <p class="eyebrow">CAMPUSCARE PORTAL</p>
+                        <h1 id="welcomeName">Welcome!</h1>
+                        <p id="roleText">Your campus dashboard</p>
+                    </div>
+                    <span class="user-badge" id="userBadge">Student</span>
+                </div>
+
+                <div id="homeTab" class="tab">
+                    <div class="stats">
+                        <div class="stat"><span>Total Complaints</span><h2 id="totalCount">0</h2><small>All reported issues</small></div>
+                        <div class="stat"><span>Pending</span><h2 id="pendingCount">0</h2><small>Awaiting action</small></div>
+                        <div class="stat"><span>In Process</span><h2 id="processCount">0</h2><small>Being handled</small></div>
+                        <div class="stat"><span>Resolved</span><h2 id="resolvedCount">0</h2><small>Successfully resolved</small></div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-heading">
+                            <div><h2>Complaint Overview</h2><p>Current complaint status distribution</p></div>
+                        </div>
+                        <div class="chart" id="chart"></div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-heading">
+                            <div><h2>Recent Complaints</h2><p>Latest campus reports</p></div>
+                            <button class="text-btn" onclick="showTab('complaints')">View All →</button>
+                        </div>
+                        <div id="recentList"></div>
+                    </div>
+                </div>
+
+                <div id="complaintsTab" class="tab hidden">
+                    <div class="panel">
+                        <div class="panel-heading">
+                            <div><h2>Complaint Management</h2><p>View and manage reported issues</p></div>
+                            <select id="filterStatus" onchange="renderComplaints()">
+                                <option value="All">All Status</option>
+                                <option>Pending</option>
+                                <option>In Process</option>
+                                <option>Resolved</option>
+                            </select>
+                        </div>
+                        <div id="complaintList"></div>
+                    </div>
+                </div>
+
+                <div id="newTab" class="tab hidden">
+                    <div class="panel form-panel">
+                        <h2>Submit a Complaint</h2>
+                        <p>Describe the problem you are facing on campus.</p>
+                        <form id="complaintForm">
+                            <label>Student Name</label>
+                            <input id="complainantName" readonly>
+                            <label>USN / Registration Number</label>
+                            <input id="complainantId" readonly>
+                            <label>Branch</label>
+                            <input id="complainantBranch" readonly>
+
+                            <label>Complaint Category</label>
+                            <select id="category" required>
+                                <option value="">Select a category</option>
+                                <option>Wi-Fi and Internet</option>
+                                <option>Classroom and Infrastructure</option>
+                                <option>Water Supply</option>
+                                <option>Electrical Problems</option>
+                                <option>Laboratory Equipment</option>
+                                <option>Library</option>
+                                <option>Hostel</option>
+                                <option>Washrooms and Cleanliness</option>
+                                <option>Transportation</option>
+                                <option>Other</option>
+                            </select>
+
+                            <label>Location / Area of Campus</label>
+                            <input id="location" placeholder="e.g. Block A, Room 204" required>
+
+                            <label>Complaint Title</label>
+                            <input id="complaintTitle" placeholder="Briefly describe the issue" required>
+
+                            <label>Describe Your Problem</label>
+                            <textarea id="description" rows="5" placeholder="Explain the issue in detail..." required></textarea>
+
+                            <button class="primary-btn">Submit Complaint</button>
+                        </form>
+                        <p id="complaintMessage" class="message"></p>
+                    </div>
+                </div>
+
+                <div id="aboutTab" class="tab hidden">
+                    <div class="panel">
+                        <h2>About CampusCare</h2>
+                        <p>CampusCare is a centralized campus complaint management system designed to connect students, staff and administration.</p>
+                        <h3>Our objective</h3>
+                        <p>To make campus issue reporting transparent, organized and efficient.</p>
+                        <h3>How it works</h3>
+                        <p>Students submit complaints → Staff review and update the status → Students track the resolution.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
